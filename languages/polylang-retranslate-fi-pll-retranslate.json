@@ -10,20 +10,51 @@
         "lang": "fi",
         "plural-forms": "nplurals=2; plural=(n != 1);"
       },
-      "Re-translate": ["Uudelleenkäännä"],
-      "Re-translate existing translations using DeepL.": ["Käännä olemassa olevat käännökset uudelleen tekoälyn avulla."],
-      "Re-translate this translation? This will overwrite the current translation content.": ["Käännetäänkö uudelleen? Tämä ylikirjoittaa nykyisen käännöksen sisällön."],
-      "Translation updated: ": ["Käännös päivitetty: "],
-      "Translation failed: ": ["Käännös epäonnistui: "],
-      "Unknown error": ["Tuntematon virhe"],
-      "Done": ["Valmis"],
-      "Retry": ["Yritä uudelleen"],
-      "(no title)": ["(ei otsikkoa)"],
-      "Re-translate All": ["Käännä kaikki uudelleen"],
-      "Re-translate all %d translations? This will overwrite all existing translation content.": ["Käännetäänkö kaikki %d käännöstä uudelleen? Tämä ylikirjoittaa kaikkien käännösten sisällön."],
-      "Translating %1$d / %2$d...": ["Käännetään %1$d / %2$d..."],
-      "All translations updated!": ["Kaikki käännökset päivitetty!"],
-      "Edit translation": ["Muokkaa käännöstä"]
+      "Re-translate": [
+        "Uudelleenkäännä"
+      ],
+      "Re-translate existing translations using DeepL.": [
+        "Käännä olemassa olevat käännökset uudelleen tekoälyn avulla."
+      ],
+      "Save your changes first. The translation is made from the saved version.": [
+        "Tallenna muutokset ensin. Käännös tehdään tallennetusta versiosta."
+      ],
+      "Re-translate this translation? This will overwrite the current translation content.": [
+        "Käännetäänkö uudelleen? Tämä ylikirjoittaa nykyisen käännöksen sisällön."
+      ],
+      "Translation updated: ": [
+        "Käännös päivitetty: "
+      ],
+      "Translation failed: ": [
+        "Käännös epäonnistui: "
+      ],
+      "Unknown error": [
+        "Tuntematon virhe"
+      ],
+      "Done": [
+        "Valmis"
+      ],
+      "Retry": [
+        "Yritä uudelleen"
+      ],
+      "(no title)": [
+        "(ei otsikkoa)"
+      ],
+      "Re-translate All": [
+        "Käännä kaikki uudelleen"
+      ],
+      "Re-translate all %d translations? This will overwrite all existing translation content.": [
+        "Käännetäänkö kaikki %d käännöstä uudelleen? Tämä ylikirjoittaa kaikkien käännösten sisällön."
+      ],
+      "Translating %1$d / %2$d...": [
+        "Käännetään %1$d / %2$d..."
+      ],
+      "All translations updated!": [
+        "Kaikki käännökset päivitetty!"
+      ],
+      "Edit translation": [
+        "Muokkaa käännöstä"
+      ]
     }
   }
 }

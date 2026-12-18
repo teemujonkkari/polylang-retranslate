@@ -2,8 +2,8 @@
 /**
  * Plugin Name: Polylang Re-translate
  * Plugin URI: https://github.com/teemujonkkari/polylang-retranslate
- * Description: Re-translate existing translations using DeepL directly from the block editor. Requires Polylang Pro with Machine Translation enabled.
- * Version: 1.1.1
+ * Description: Re-translate existing translations using DeepL directly from the block editor. Requires Polylang Pro 3.8 or newer with Machine Translation enabled.
+ * Version: 1.2.0
  * Author: Teemu Jonkkari
  * Author URI: https://github.com/teemujonkkari
  * License: GPL-3.0-or-later
@@ -21,10 +21,19 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Plugin constants.
  */
-define( 'PLL_RETRANSLATE_VERSION', '1.1.1' );
+define( 'PLL_RETRANSLATE_VERSION', '1.2.0' );
 define( 'PLL_RETRANSLATE_FILE', __FILE__ );
 define( 'PLL_RETRANSLATE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'PLL_RETRANSLATE_URL', plugin_dir_url( __FILE__ ) );
+
+/**
+ * Oldest Polylang Pro with the filters that keep linked content out of a
+ * re-translation.
+ */
+define( 'PLL_RETRANSLATE_MIN_POLYLANG', '3.8' );
+
+require_once PLL_RETRANSLATE_DIR . 'includes/class-linked-items.php';
+require_once PLL_RETRANSLATE_DIR . 'includes/class-rest-endpoint.php';
 
 /**
  * Main plugin class.
@@ -82,14 +91,25 @@ class PLL_Retranslate {
 		// Load translations.
 		add_action( 'init', array( $this, 'load_textdomain' ) );
 
-		// Check for Polylang Pro dependency.
-		if ( ! defined( 'POLYLANG_PRO' ) ) {
-			add_action( 'admin_notices', array( $this, 'admin_notice_missing_dependency' ) );
-			return;
-		}
+		// The dependency is checked when the notice is shown, not here:
+		// Polylang may be loaded after this plugin.
+		add_action( 'admin_notices', array( $this, 'admin_notice_missing_dependency' ) );
 
 		// Initialize after Polylang Pro is fully loaded (priority 20, after Pro modules at 0).
 		add_action( 'pll_init', array( $this, 'init' ), 20 );
+	}
+
+	/**
+	 * Tells if the installed Polylang can do what the plugin needs.
+	 *
+	 * @since 1.2.0
+	 *
+	 * @return bool
+	 */
+	public static function is_polylang_supported(): bool {
+		return defined( 'POLYLANG_PRO' )
+			&& defined( 'POLYLANG_VERSION' )
+			&& version_compare( POLYLANG_VERSION, PLL_RETRANSLATE_MIN_POLYLANG, '>=' );
 	}
 
 	/**
@@ -108,22 +128,27 @@ class PLL_Retranslate {
 	}
 
 	/**
-	 * Displays admin notice when Polylang Pro is not active.
+	 * Displays admin notice when Polylang Pro is not active or is too old.
 	 *
 	 * @since 1.0.0
+	 * @since 1.2.0 Checks the version of Polylang Pro as well.
 	 *
 	 * @return void
 	 */
 	public function admin_notice_missing_dependency(): void {
+		if ( self::is_polylang_supported() || ! current_user_can( 'activate_plugins' ) ) {
+			return;
+		}
 		?>
 		<div class="notice notice-error">
 			<p>
 				<strong><?php esc_html_e( 'Polylang Re-translate', 'polylang-retranslate' ); ?></strong>:
 				<?php
 				printf(
-					/* translators: %s: Polylang Pro link */
-					esc_html__( 'This plugin requires %s to be installed and activated with Machine Translation enabled.', 'polylang-retranslate' ),
-					'<a href="https://polylang.pro/" target="_blank" rel="noopener noreferrer">Polylang Pro</a>'
+					/* translators: 1: Polylang Pro link, 2: version number */
+					esc_html__( 'This plugin requires %1$s %2$s or newer with Machine Translation enabled.', 'polylang-retranslate' ),
+					'<a href="https://polylang.pro/" target="_blank" rel="noopener noreferrer">Polylang Pro</a>',
+					esc_html( PLL_RETRANSLATE_MIN_POLYLANG )
 				);
 				?>
 			</p>
@@ -140,6 +165,10 @@ class PLL_Retranslate {
 	 * @return void
 	 */
 	public function init( $polylang ): void {
+		if ( ! self::is_polylang_supported() ) {
+			return;
+		}
+
 		$this->polylang = $polylang;
 
 		// Check if machine translation is enabled.
@@ -172,7 +201,6 @@ class PLL_Retranslate {
 	 * @return void
 	 */
 	public function register_rest_endpoint(): void {
-		require_once PLL_RETRANSLATE_DIR . 'includes/class-rest-endpoint.php';
 		$endpoint = new \WP_Syntex\Polylang_Retranslate\REST_Endpoint( $this->polylang, $this->service );
 		$endpoint->register();
 	}
@@ -185,6 +213,12 @@ class PLL_Retranslate {
 	 * @return void
 	 */
 	public function enqueue_editor_assets(): void {
+		// The site and widget editors load block editor assets as well and have no post to translate.
+		$screen = get_current_screen();
+		if ( ! $screen || 'post' !== $screen->base || ! pll_is_translated_post_type( (string) $screen->post_type ) ) {
+			return;
+		}
+
 		wp_enqueue_script(
 			'pll-retranslate',
 			PLL_RETRANSLATE_URL . 'js/retranslate-panel.js',
@@ -199,14 +233,6 @@ class PLL_Retranslate {
 			),
 			PLL_RETRANSLATE_VERSION,
 			true
-		);
-
-		wp_localize_script(
-			'pll-retranslate',
-			'pllRetranslateSettings',
-			array(
-				'defaultLanguage' => pll_default_language(),
-			)
 		);
 
 		wp_set_script_translations( 'pll-retranslate', 'polylang-retranslate', PLL_RETRANSLATE_DIR . 'languages' );

@@ -19,9 +19,10 @@ msgstr ""
 msgid "Polylang Re-translate"
 msgstr "Polylang Re-translate"
 
+#. translators: 1: Polylang Pro link, 2: version number
 #: polylang-retranslate.php
-msgid "This plugin requires %s to be installed and activated with Machine Translation enabled."
-msgstr "Tämä lisäosa vaatii %s asennettuna ja aktivoituna konekäännös käytössä."
+msgid "This plugin requires %1$s %2$s or newer with Machine Translation enabled."
+msgstr "Tämä lisäosa vaatii lisäosan %1$s version %2$s tai uudemman ja sen konekäännöksen."
 
 #: js/retranslate-panel.js
 msgid "Re-translate"
@@ -30,6 +31,10 @@ msgstr "Uudelleenkäännä"
 #: js/retranslate-panel.js
 msgid "Re-translate existing translations using DeepL."
 msgstr "Käännä olemassa olevat käännökset uudelleen tekoälyn avulla."
+
+#: js/retranslate-panel.js
+msgid "Save your changes first. The translation is made from the saved version."
+msgstr "Tallenna muutokset ensin. Käännös tehdään tallennetusta versiosta."
 
 #: js/retranslate-panel.js
 msgid "Re-translate this translation? This will overwrite the current translation content."
@@ -116,5 +121,5 @@ msgid "Translation failed: %s"
 msgstr "Käännös epäonnistui: %s"
 
 #: includes/class-rest-endpoint.php
-msgid "Failed to save translation: %s"
-msgstr "Käännöksen tallennus epäonnistui: %s"
+msgid "Only a post in the default language can be translated again."
+msgstr "Vain oletuskielinen sisältö voidaan kääntää uudelleen."

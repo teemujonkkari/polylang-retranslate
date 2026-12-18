@@ -4,3 +4,4 @@
 README.md export-ignore
 SECURITY.md export-ignore
 assets/ export-ignore
+tests/ export-ignore

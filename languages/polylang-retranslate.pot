@@ -16,8 +16,9 @@ msgstr ""
 msgid "Polylang Re-translate"
 msgstr ""
 
+#. translators: 1: Polylang Pro link, 2: version number
 #: polylang-retranslate.php
-msgid "This plugin requires %s to be installed and activated with Machine Translation enabled."
+msgid "This plugin requires %1$s %2$s or newer with Machine Translation enabled."
 msgstr ""
 
 #: js/retranslate-panel.js
@@ -26,6 +27,10 @@ msgstr ""
 
 #: js/retranslate-panel.js
 msgid "Re-translate existing translations using DeepL."
+msgstr ""
+
+#: js/retranslate-panel.js
+msgid "Save your changes first. The translation is made from the saved version."
 msgstr ""
 
 #: js/retranslate-panel.js
@@ -113,5 +118,5 @@ msgid "Translation failed: %s"
 msgstr ""
 
 #: includes/class-rest-endpoint.php
-msgid "Failed to save translation: %s"
+msgid "Only a post in the default language can be translated again."
 msgstr ""

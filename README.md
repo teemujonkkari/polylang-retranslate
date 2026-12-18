@@ -1,5 +1,9 @@
 # Polylang Re-translate
 
+> **This repository is no longer updated.** Version 1.2.0 is the last release here. The plugin continues as [CircleOne Polylang-uudelleenkäännös](https://github.com/CircleOneFI/circleone-polylang-retranslate), which gets the new versions and updates itself from its GitHub releases.
+>
+> To move, install the new plugin and delete this one. There are no settings or stored data to move. The new plugin requires WordPress 7.2, PHP 8.4 and Polylang Pro 3.8.
+
 A WordPress plugin that adds a "Re-translate" panel to the block editor, allowing you to re-translate existing translations using DeepL machine translation.
 
 ## Description
@@ -15,7 +19,7 @@ This is particularly useful when:
 
 - WordPress 6.2 or higher
 - PHP 7.2 or higher
-- [Polylang Pro](https://polylang.pro/) 3.6 or higher
+- [Polylang Pro](https://polylang.pro/) 3.8 or higher
 - Machine Translation enabled in Polylang Pro settings
 - Active DeepL API key configured in Polylang Pro
 
@@ -28,7 +32,7 @@ This is particularly useful when:
 
 ## Usage
 
-1. Open any post in the **default language** using the block editor
+1. Open any post in the **default language** using the block editor and save your changes
 2. Look for the **"Re-translate"** panel in the Document Settings sidebar (right side)
 3. You'll see a list of existing translations for the current post
 4. Click **"Re-translate"** next to any language to update that translation
@@ -39,13 +43,16 @@ This is particularly useful when:
 
 - The Re-translate panel **only appears** when editing posts in the default language
 - Only **existing translations** can be re-translated (use Polylang Pro's standard flow for new translations)
-- Re-translating will **overwrite** the current translation content
+- Re-translating will **overwrite** the current translation content: its title, excerpt and content
 - The translation post's status (draft, published, etc.) is preserved
+- **Only the post itself** is re-translated. The categories, tags, images, synced patterns and navigation menus the post links to are not sent to be translated, and their translations are not changed
+- The translation is made from the **saved version** of the post. While the editor has unsaved changes, the buttons are disabled
+- If the translation is synchronized with the source post in Polylang, Polylang ends the synchronization when the translation is replaced
 
 ## Features
 
 - **Block Editor Integration**: Native sidebar panel in Gutenberg
-- **Re-translate All**: Bulk re-translate all languages with one click (sequential with 2s delay)
+- **Re-translate All**: Bulk re-translate all languages with one click (sequential with a 1 second delay)
 - **Per-Language Control**: Re-translate individual languages independently
 - **Quick Edit Links**: Open translation editor directly in a new tab
 - **Status Feedback**: Visual indicators for loading, success, and error states
@@ -65,26 +72,46 @@ The Re-translate panel in the block editor sidebar:
 
 The plugin registers a REST API endpoint for the translation functionality:
 
-### Endpoint
+Both routes are in the namespace `pll-retranslate/v1` and require a logged-in user who may edit the source post.
+
+### List the translations
+
+```
+GET /wp-json/pll-retranslate/v1/translations?source_post_id=42
+```
+
+Returns the translations of the post that the user may edit. The list is empty when the post is not in the default language.
+
+```json
+{
+  "translations": [
+    {
+      "lang": "en",
+      "name": "English",
+      "post_id": 43,
+      "title": "Translated Post Title",
+      "edit_url": "https://example.com/wp-admin/post.php?post=43&action=edit"
+    }
+  ]
+}
+```
+
+### Re-translate
 
 ```
 POST /wp-json/pll-retranslate/v1/translate
 ```
-
-### Parameters
 
 | Parameter | Type | Required | Description |
 |-----------|------|----------|-------------|
 | `source_post_id` | integer | Yes | The ID of the source post to translate from |
 | `target_language` | string | Yes | The target language slug (e.g., "en", "sv") |
 
-### Response
-
 **Success (200):**
 ```json
 {
   "success": true,
-  "post_id": 123,
+  "post_id": 43,
   "post_title": "Translated Post Title"
 }
 ```
@@ -104,14 +131,12 @@ POST /wp-json/pll-retranslate/v1/translate
 
 | Code | Status | Description |
 |------|--------|-------------|
-| `rest_forbidden` | 403 | User lacks permission to edit source or target post |
-| `invalid_source_post` | 404 | Source post not found |
+| `rest_forbidden` | 403 | User lacks permission to edit the source post or the translation |
 | `invalid_post_type` | 400 | Post type doesn't support translations |
-| `invalid_language` | 400 | Target language not configured |
-| `no_translation` | 400 | No existing translation found |
-| `service_unavailable` | 503 | DeepL service not available |
-| `translation_failed` | 500 | DeepL translation error |
-| `save_failed` | 500 | Failed to save translated content |
+| `not_default_language` | 400 | Source post is not in the default language |
+| `invalid_language` | 400 | Target language is not configured, or is the default language |
+| `no_translation` | 404 | No existing translation found |
+| `translation_failed` | 500 | Machine translation or saving failed. The message carries Polylang's error |
 
 ## Debug Logging
 
@@ -149,6 +174,19 @@ The plugin currently does not provide custom hooks or filters. It integrates wit
 
 ## Changelog
 
+### 1.2.0
+- Only the post itself is translated again. Until now the categories, tags, images, synced patterns and navigation menus the post links to were translated again as well, which overwrote their translations.
+- The buttons are disabled while the editor has unsaved changes, because the translation is made from the saved version of the post.
+- Works with Polylang Pro 3.9. The panel now reads the translations from the plugin's own REST route: Polylang no longer gives the editor the field the panel used, so the panel was not shown.
+- A successful translation is no longer reported as failed with Polylang Pro 3.9, which returns the number of characters DeepL billed with the result.
+- Only a post in the default language can be translated again, through the REST API as well.
+- The link to a translation works when WordPress is installed in a subfolder.
+- "All translations updated" is shown only when every language succeeded.
+- The panel script is loaded only in the editor of a post type Polylang translates.
+- No deprecation notice on PHP 8.6: the class constant `REST_Endpoint::NAMESPACE` is now `REST_NAMESPACE`.
+- Requires Polylang Pro 3.8 or newer.
+- This is the last release in this repository. The plugin continues at https://github.com/CircleOneFI/circleone-polylang-retranslate.
+
 ### 1.1.1
 - Keep plugin name in English across all translations
 - Exclude assets folder from release zip
@@ -180,10 +218,12 @@ The plugin currently does not provide custom hooks or filters. It integrates wit
 polylang-retranslate/
 ├── polylang-retranslate.php    # Main plugin file
 ├── includes/
-│   └── class-rest-endpoint.php # REST API endpoint
+│   ├── class-linked-items.php  # Keeps linked content out of a re-translation
+│   └── class-rest-endpoint.php # REST API endpoints
 ├── js/
 │   └── retranslate-panel.js    # Block editor panel
 ├── languages/                   # Translation files
+├── tests/                       # Tests: php tests/run.php, node tests/panel.test.js
 ├── assets/
 │   └── screenshot.png          # Plugin screenshot
 └── README.md                    # This file
